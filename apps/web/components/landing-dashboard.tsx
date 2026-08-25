@@ -24,10 +24,13 @@ const progress = [
   { day: "Sun", kg: 73.2 },
 ];
 
+// Chart colours come from the theme tokens rather than literals, so this mock
+// tracks the palette. It renders inside `.landing-hero`, which pins the dark
+// scheme locally, so the values resolve to the dark set in both themes.
 const macros = [
-  { name: "Protein", value: 132, color: "#8b5cf6" },
-  { name: "Carbs", value: 210, color: "#ffad43" },
-  { name: "Fats", value: 58, color: "#ff247d" },
+  { name: "Protein", value: 132, color: "var(--chart-series-2)" },
+  { name: "Carbs", value: 210, color: "var(--chart-series-3)" },
+  { name: "Fats", value: 58, color: "var(--chart-series-1)" },
 ];
 
 const workout = [
@@ -110,9 +113,9 @@ export function LandingDashboard() {
           <div className="landing-progress-chart">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={progress} margin={{ top: 10, right: 8, left: -25, bottom: 0 }}>
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#77809b", fontSize: 8 }} />
-                <YAxis domain={[71, 74]} axisLine={false} tickLine={false} tick={{ fill: "#77809b", fontSize: 8 }} />
-                <Line isAnimationActive={false} type="monotone" dataKey="kg" stroke="#ff247d" strokeWidth={2} dot={{ r: 2.5, fill: "#080b18", stroke: "#ff247d", strokeWidth: 2 }} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "var(--chart-axis)", fontSize: 8 }} />
+                <YAxis domain={[71, 74]} axisLine={false} tickLine={false} tick={{ fill: "var(--chart-axis)", fontSize: 8 }} />
+                <Line isAnimationActive={false} type="monotone" dataKey="kg" stroke="var(--chart-series-1)" strokeWidth={2} dot={{ r: 2.5, fill: "var(--chart-dot-fill)", stroke: "var(--chart-series-1)", strokeWidth: 2 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -1,6 +1,8 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from "react";
 
-export function Button({ className = "", variant = "primary", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
+// `ComponentPropsWithRef` rather than `ButtonHTMLAttributes` so callers can hold
+// a ref — React 19 passes `ref` as an ordinary prop, no `forwardRef` needed.
+export function Button({ className = "", variant = "primary", ...props }: ComponentPropsWithRef<"button"> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
   return <button className={`button button-${variant} ${className}`} {...props} />;
 }
 

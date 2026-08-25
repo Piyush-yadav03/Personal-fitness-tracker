@@ -57,3 +57,53 @@ export function formatNumber(value: number | null | undefined, maximumFractionDi
   if (value == null) return "—";
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits }).format(value);
 }
+
+/** `62.5 kg`, or `Bodyweight` when there is nothing on the bar. */
+export function formatLoad(kg: number | null | undefined) {
+  if (kg == null) return "—";
+  if (kg === 0) return "Bodyweight";
+  return `${formatNumber(kg)} kg`;
+}
+
+/**
+ * Focus areas arrive as lowercase keys (`upper_body`). Join them into one
+ * readable line — `Chest, shoulders and triceps` — rather than the `a · b · c`
+ * chain the screens used to print.
+ */
+export function formatFocus(focus: string[] | null | undefined) {
+  const parts = (focus ?? []).map((item) => item.replaceAll("_", " ").trim()).filter(Boolean);
+  if (!parts.length) return "Full body";
+  const [first, ...rest] = parts;
+  const sentence = [`${first[0].toUpperCase()}${first.slice(1)}`, ...rest].join(", ");
+  const lastComma = sentence.lastIndexOf(", ");
+  return lastComma === -1 ? sentence : `${sentence.slice(0, lastComma)} and ${sentence.slice(lastComma + 2)}`;
+}
+
+/**
+ * "Reps in reserve" is coaching jargon, and the app used to print it as a bare
+ * `RIR 2` — including as a required input during a live session. Say it the way
+ * a coach says it out loud. `null` means the plan set no target.
+ */
+export function formatSpareReps(rir: number | null | undefined) {
+  if (rir == null) return null;
+  if (rir === 0) return "go to your limit";
+  return `leave ${rir} rep${rir === 1 ? "" : "s"} spare`;
+}
+
+/**
+ * A `YYYY-MM-DD` day as an athlete would say it. Parsed from the parts rather
+ * than handed to `new Date(iso)`, which reads a bare date as UTC midnight and so
+ * lands on the previous day for anyone west of Greenwich.
+ */
+export function formatDay(iso: string | null | undefined) {
+  if (!iso) return "No date set";
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  const date = new Date(year, month - 1, day);
+  const todayParts = todayIso().split("-").map(Number);
+  const diffDays = Math.round((date.getTime() - new Date(todayParts[0], todayParts[1] - 1, todayParts[2]).getTime()) / 86_400_000);
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
+  if (diffDays === -1) return "Yesterday";
+  return date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+}

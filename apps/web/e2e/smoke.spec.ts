@@ -80,13 +80,14 @@ test("an onboarded athlete can open the responsive command center", async ({ pag
   await expect(page.getByRole("button", { name: "Save set 1" }).first()).toBeVisible();
 
   await page.goto("/workouts");
-  await page.getByRole("button", { name: "Add workout" }).first().click();
+  await page.getByRole("button", { name: "Edit plan" }).click();
+  await page.getByRole("tab", { name: "Add a workout" }).click();
   await page.getByLabel("Workout name").fill("Browser Test Day");
   await page.getByLabel("Focus areas").fill("Grip, Mobility");
   await page.locator("form").getByRole("button", { name: "Add workout" }).click();
   const customDay = page.locator(".day-card").filter({ hasText: "Browser Test Day" });
   await expect(customDay).toBeVisible();
-  await customDay.getByRole("button", { name: "Manage day" }).click();
+  await customDay.getByRole("link", { name: /Browser Test Day/ }).click();
   await expect(page.getByRole("heading", { name: "Browser Test Day" })).toBeVisible();
   await page.getByRole("button", { name: "Add exercise" }).click();
   await page.getByRole("textbox", { name: "Search exercises to add" }).fill("Farmer Carry");
@@ -96,11 +97,14 @@ test("an onboarded athlete can open the responsive command center", async ({ pag
 
   await page.goto("/workouts");
   const removableDay = page.locator(".day-card").filter({ hasText: "Browser Test Day" });
-  page.once("dialog", (dialog) => dialog.accept());
-  await removableDay.getByRole("button", { name: "Delete Browser Test Day" }).click();
+  await removableDay.getByRole("button", { name: "More options for Browser Test Day" }).click();
+  await page.getByRole("button", { name: "Remove from plan" }).click();
+  // The destructive confirm is now an in-app dialog, not `window.confirm`.
+  await expect(page.getByRole("dialog", { name: "Remove Browser Test Day?" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove workout" }).click();
   await expect(removableDay).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Change plan" }).click();
+  await page.getByRole("button", { name: "Edit plan" }).click();
   await expect(page.getByRole("heading", { name: "Change workout plan" })).toBeVisible();
   await page.screenshot({ path: "test-results/plan-chooser-desktop.png", fullPage: true });
   await page.getByLabel("Workout plan").selectOption({ label: "Full Body 2-Day" });
