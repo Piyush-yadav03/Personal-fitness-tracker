@@ -23,3 +23,28 @@ def test_local_sqlite_keeps_thread_compatibility_option():
 
     assert engine_url == "sqlite:///./athleteos.db"
     assert connect_args == {"check_same_thread": False}
+
+
+@pytest.mark.parametrize(
+    "database_url",
+    [
+        "postgres://user:password@db.example.com/athleteos",
+        "postgresql://user:password@db.example.com/athleteos",
+    ],
+)
+def test_postgres_urls_use_installed_psycopg_driver(database_url: str):
+    engine_url, connect_args = build_engine_options(database_url)
+
+    assert engine_url == "postgresql+psycopg://user:password@db.example.com/athleteos"
+    assert connect_args == {}
+
+
+def test_vercel_postgres_environment_alias_is_supported(monkeypatch: pytest.MonkeyPatch):
+    from app.config import Settings
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_URL", "postgres://user:password@db.example.com/athleteos")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.database_url == "postgres://user:password@db.example.com/athleteos"
