@@ -48,3 +48,27 @@ def test_vercel_postgres_environment_alias_is_supported(monkeypatch: pytest.Monk
     settings = Settings(_env_file=None)
 
     assert settings.database_url == "postgres://user:password@db.example.com/athleteos"
+
+
+def test_vercel_defaults_to_ephemeral_database_when_no_database_is_configured(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    from app.config import Settings
+
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("SESSION_COOKIE_SECURE", raising=False)
+    for variable in (
+        "DATABASE_URL",
+        "POSTGRES_URL",
+        "POSTGRES_PRISMA_URL",
+        "POSTGRES_URL_NON_POOLING",
+        "NEON_DATABASE_URL",
+    ):
+        monkeypatch.delenv(variable, raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.app_env == "production"
+    assert settings.database_url == "sqlite:////tmp/athleteos.db"
+    assert settings.session_cookie_secure
