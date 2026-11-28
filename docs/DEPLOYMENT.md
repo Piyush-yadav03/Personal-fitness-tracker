@@ -6,16 +6,8 @@ Before production: replace all secrets, enable secure cookies, set an exact CORS
 
 ## Vercel
 
-Set the Vercel project's Root Directory to `apps/web`. The project contains a Python function at `api/index.py`; `vercel.json` forwards the `/api/v1` route tree to that function. Browser requests therefore use the same-origin `/api/v1` path and do not depend on `localhost` or cross-site cookies.
+The root `vercel.json` defines two services: the FastAPI backend at `apps/api` (`app.main:app`) and the Next.js frontend at `apps/web`. Requests to `/api/*` go to the API service; all other paths go to the web service. The browser uses the same-origin `/api/v1` path.
 
-The deployable backend wheel is stored in `apps/web/vendor`. Vercel's Python builder installs the immutable GitHub copy referenced by `apps/web/requirements.txt`, avoiding incorrect double-resolution of local requirement paths. After backend changes, rebuild the wheel, commit it, and update that URL to the commit containing the new wheel:
+Configure a persistent database for production. The API accepts `TURSO_DATABASE_URL` with `TURSO_AUTH_TOKEN`, or a managed Postgres URL through `DATABASE_URL`, `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, or `NEON_DATABASE_URL`. Turso takes precedence when both database types are configured, and Postgres URLs are normalized to the installed psycopg driver. Without a configured database, the API falls back to SQLite under `/tmp` so deployments can start; Vercel's filesystem is ephemeral, so this fallback is only for previews and smoke tests and must not be used for user accounts or production data.
 
-```powershell
-python -m pip wheel .\apps\api --no-deps --wheel-dir .\apps\web\vendor
-```
-
-Attach Turso by setting `TURSO_DATABASE_URL` and the secret `TURSO_AUTH_TOKEN`, or attach managed Postgres and expose its connection string as `DATABASE_URL` or `POSTGRES_URL`. Turso takes precedence when both are present. Without either database, previews fall back to SQLite in `/tmp`; that fallback is intentionally ephemeral and is not suitable for user accounts or production data. Set a unique `SESSION_SECRET`, keep `SESSION_COOKIE_SECURE=true`, and leave `NEXT_PUBLIC_API_URL` unset unless the API is intentionally deployed on a separate HTTPS domain.
-
-The Vercel Python function is pinned to Python 3.12 in `apps/web/.python-version` because the libSQL driver ships a compatible prebuilt Linux wheel for that runtime.
-
-For a new Turso database, create the schema once and seed the reference catalogues with `python scripts/seed_turso.py` while `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set. The script refuses to modify a partially populated catalogue. After initialization, set `AUTO_CREATE_DB=false` in Vercel so cold starts do not perform schema introspection.
+On Vercel, the API defaults to production mode and secure session cookies. For a new Turso database, create the schema once and seed the reference catalogues with `python scripts/seed_turso.py` while `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set. The script refuses to modify a partially populated catalogue. After initialization, set `AUTO_CREATE_DB=false` in Vercel so cold starts do not perform schema introspection.
